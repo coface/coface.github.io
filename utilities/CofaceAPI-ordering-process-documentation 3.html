@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coface API &ndash; Generic Integration Guide (Reports &amp; URBA360)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #3949ab;
+            --accent: #0d47a1;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #212529;
+            --text-muted: #6c757d;
+            --border: #dee2e6;
+            --success: #2e7d32;
+            --warning: #f57c00;
+            --error: #c62828;
+            --info: #0277bd;
+            --code-bg: #e8eaf6;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-hover: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+        .header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; padding: 3rem 2rem; text-align: center; position: relative; overflow: hidden; }
+        .header::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at center, rgba(255,255,255,0.05) 0%, transparent 70%); animation: pulse 8s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem; position: relative; }
+        .header .subtitle { font-size: 1.1rem; opacity: 0.9; position: relative; }
+        .header .logos { display: flex; justify-content: center; align-items: center; gap: 2rem; margin-top: 1.5rem; position: relative; }
+        .header .logo-badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 0.5rem 1.5rem; font-weight: 600; font-size: 1rem; letter-spacing: 0.5px; }
+        .nav { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+        .nav ul { list-style: none; display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; }
+        .nav a { text-decoration: none; color: var(--primary); padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; }
+        .nav a:hover { background: var(--code-bg); color: var(--accent); }
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 2rem; }
+        .section { background: var(--card-bg); border-radius: 12px; padding: 2.5rem; margin-bottom: 2rem; box-shadow: var(--shadow); border: 1px solid var(--border); transition: box-shadow 0.3s; }
+        .section:hover { box-shadow: var(--shadow-hover); }
+        h2 { color: var(--primary); font-size: 1.6rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 3px solid var(--code-bg); }
+        h3 { color: var(--primary-light); font-size: 1.2rem; margin: 1.5rem 0 0.75rem; }
+        h4 { color: var(--text); font-size: 1.05rem; margin: 1.2rem 0 0.5rem; }
+        p { margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.9rem; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+        thead { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; }
+        th { padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); }
+        tbody tr:hover { background: #f0f4ff; }
+        tbody tr:last-child td { border-bottom: none; }
+        code { background: var(--code-bg); color: var(--accent); padding: 0.15rem 0.5rem; border-radius: 4px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.85em; }
+        .method { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 700; font-size: 0.75rem; font-family: 'Cascadia Code', monospace; letter-spacing: 0.5px; }
+        .method-get { background: #e8f5e9; color: var(--success); border: 1px solid #a5d6a7; }
+        .method-post { background: #e3f2fd; color: var(--info); border: 1px solid #90caf9; }
+        .alert { padding: 1rem 1.25rem; border-radius: 8px; margin: 1rem 0; font-size: 0.9rem; display: flex; align-items: flex-start; gap: 0.75rem; }
+        .alert-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+        .alert-info { background: #e3f2fd; border-left: 4px solid var(--info); color: #01579b; }
+        .alert-warning { background: #fff3e0; border-left: 4px solid var(--warning); color: #e65100; }
+        .alert-important { background: #fce4ec; border-left: 4px solid var(--error); color: #b71c1c; }
+        .status { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+        .status-ready { background: #e8f5e9; color: var(--success); }
+        .status-prep { background: #fff3e0; color: var(--warning); }
+        .status-cancel { background: #fce4ec; color: var(--error); }
+        .status-identified { background: #e8f5e9; color: var(--success); }
+        .status-initiated { background: #e3f2fd; color: var(--info); }
+        .error-code { display: inline-block; background: #ffebee; color: var(--error); padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.8rem; font-family: monospace; }
+        .diagram-container { background: #fafbfc; border: 1px solid var(--border); border-radius: 8px; padding: 2rem 1rem; margin: 1.5rem 0; overflow-x: auto; text-align: center; }
+        .diagram-container .mermaid { display: flex; justify-content: center; }
+        .flow-steps { display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap; }
+        .flow-step { flex: 1; min-width: 200px; background: linear-gradient(135deg, #f5f7ff, #eef1ff); border: 1px solid #c5cae9; border-radius: 10px; padding: 1.25rem; text-align: center; position: relative; }
+        .flow-monitoring { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 1.5rem; flex-wrap: wrap; }
+        .flow-monitoring-label { flex: 1; min-width: 220px; font-size: 0.9rem; color: var(--text-muted); }
+        .flow-monitoring-label strong { color: var(--primary); font-size: 1rem; }
+        .flow-monitoring-box { flex: 1; min-width: 200px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; border-radius: 8px; padding: 1rem; text-align: center; font-weight: 600; }
+        .flow-monitoring-arrow { color: var(--primary-light); font-size: 1.2rem; }
+        .flow-step .step-number { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+        .flow-step h4 { margin: 0.5rem 0 0.25rem; font-size: 0.95rem; }
+        .flow-step p { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+        ul, ol { margin: 0.5rem 0 1rem 1.5rem; }
+        li { margin-bottom: 0.3rem; }
+        .endpoint-summary table { font-size: 0.85rem; }
+        .endpoint-summary td:first-child { text-align: center; font-weight: 700; color: var(--primary); }
+        .summary-note { background: linear-gradient(135deg, #f5f7ff, #eef1ff); border: 1px solid #c5cae9; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; font-size: 0.9rem; }
+        .footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.85rem; }
+        .category-badge { display: inline-block; padding: 0.3rem 0.9rem; border-radius: 20px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+        .category-report { background: #e3f2fd; color: var(--info); border: 1px solid #90caf9; }
+        .category-urba { background: #e8f5e9; color: var(--success); border: 1px solid #a5d6a7; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Coface API &ndash; Ordering Process</h1>
+        <p class="subtitle">Generic Integration Guide: Reports &amp; URBA360</p>
+        <div class="logos">
+            <span class="logo-badge">CLIENT APPLICATION</span>
+            <span>&#8596;</span>
+            <span class="logo-badge">COFACE DATA API</span>
+        </div>
+    </header>
+    <nav class="nav">
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#auth">Authentication</a></li>
+            <li><a href="#search">Company Search</a></li>
+            <li><a href="#reports">Reports / Assessments Flow</a></li>
+            <li><a href="#urba">URBA360 Flow</a></li>
+            <li><a href="#notifications">Monitoring &amp; Notifications</a></li>
+            <li><a href="#limitations">Limitations &amp; Best Practices</a></li>
+            <li><a href="#summary">API Summary</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <section class="section" id="overview">
+            <h2>Overview</h2>
+            <p>This document is a <strong>generic integration guide</strong> for any client consuming the Coface Data API to order <strong>Publications (Reports)</strong> and <strong>URBA360</strong> business information products. Unlike client-specific routing layers, this guide describes the <strong>standard Data API contract</strong> directly: there is no intermediary endpoint and no client-specific business logic &mdash; every call below goes straight to the Coface Data API.</p>
+            <p>The integration is organized around two independent product categories. Both categories share the same prerequisite steps (get a token, identify the company) and then diverge into their own ordering, status-check, and content-retrieval endpoints.</p>
+            <div class="flow-steps">
+                <div class="flow-step"><span class="step-number">1</span><h4>Search the company</h4><p>Identify the company (iconNumber), or submit it for identification if no match is found</p></div>
+                <div class="flow-step"><span class="step-number">2</span><h4>Check availability</h4><p>Reports only: confirm the product is available (monitorable) for the company</p></div>
+                <div class="flow-step"><span class="step-number">3</span><h4>Order</h4><p>Report, Assessment or URBA360, with or without monitoring</p></div>
+                <div class="flow-step"><span class="step-number">4</span><h4>Check the order</h4><p>Verify that it is ready</p></div>
+                <div class="flow-step"><span class="step-number">5</span><h4>Retrieve the content</h4><p>Get the Report, Assessment or URBA360 content</p></div>
+            </div>
+            <div class="flow-monitoring">
+                <div class="flow-monitoring-label"><strong>If the order includes monitoring</strong><br>Notifications are possible for 12 months after the order.</div>
+                <div class="flow-monitoring-box">Retrieve the notifications</div>
+                <span class="flow-monitoring-arrow">&#9654;</span>
+                <div class="flow-monitoring-box">For each notification, retrieve its content</div>
+            </div>
+            <p style="font-size:0.85rem;color:var(--text-muted);">All calls require an access token obtained beforehand (see Authentication), valid for 1 hour.</p>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>This guide covers the <strong>generic</strong> ordering path. If your integration has a dedicated client-specific proxy endpoint (as some clients do), refer to your dedicated specification instead &mdash; the sequence of calls described here is the one you follow when calling the Coface Data API directly.</div></div>
+        </section>
+        <section class="section" id="auth">
+            <h2>Step 0: Authentication</h2>
+            <p>Every call to the Coface Data API requires a valid Bearer token obtained from the authentication endpoint.</p>
+            <h4>Endpoint</h4>
+            <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><span class="method method-post">POST</span></td><td><code>/authentication/v1/token</code></td><td>Obtain an access token</td></tr></tbody></table>
+            <h4>Response</h4>
+            <table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>access_token</code></td><td>Bearer token to use in the <code>Authorization</code> header of all subsequent calls</td></tr><tr><td><code>expiresIn</code></td><td><strong>3600</strong> seconds (1 hour) token validity</td></tr></tbody></table>
+            <div class="summary-note"><strong>What to carry forward:</strong> the <code>access_token</code> value. Send it as <code>Authorization: Bearer {access_token}</code> on every call in the Company Search, Reports, and URBA360 flows below.</div>
+        </section>
+        <section class="section" id="search">
+            <h2>Step 1: Company Search</h2>
+            <p>Begin with <code>GET /companies</code> to find the company's <code>iconNumber</code>, the unique Coface identifier used to order Reports and URBA360 for matched companies. Search by a known external ID or by company name and address. If the search returns no match, follow the separate Company Identification process below.</p>
+            <h4>Endpoint</h4>
+            <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><span class="method method-get">GET</span></td><td><code>/companies</code></td><td>Search for a company using query parameters</td></tr></tbody></table>
+            <h3>Option A &ndash; Search by ID (recommended when available)</h3>
+            <p>Send the typed identifier (for example, a registration number or VAT number) as <code>externalId</code> and the two-letter country code as <code>countryCode</code>. Confirm which identifier types apply to the target country.</p>
+            <h3>Option B &ndash; Search by Name (when no reliable ID is available)</h3>
+            <p>Search by company name and country, using address details such as city or postal code to narrow the results where applicable.</p>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>When <code>externalId</code> and <code>countryCode</code> are provided, the name and address are <strong>ignored</strong> during identification. <code>iconNo</code> must <strong>not</strong> be used as an <code>externalId</code>.</div></div>
+            <div class="alert alert-warning"><span class="alert-icon">&#128206;</span><div>For some countries, additional external IDs may be required depending on legal needs. See the full list: <a href="https://coface.github.io/utilities/List-mandatory-repositories-per-country-with-description.xlsx" target="_blank">Mandatory repositories per country (xlsx)</a></div></div>
+            <div class="alert alert-important"><span class="alert-icon">&#9888;&#65039;</span><div><strong>Special case &mdash; GIID instead of iconNumber:</strong> for some countries, Coface relies on an external data provider. In that case, a name/address search returns a list of matching companies whose <code>externalId</code> is a <strong>GIID</strong> (format <code>giid#{value}</code>), not an iconNumber. A GIID is <strong>not usable directly</strong> to place an order.
+            <ul style="margin-top:0.5rem;">
+                <li>If the response contains a GIID-style <code>externalId</code>, call <code>GET /companies?externalId=giid%23{value}&amp;countryCode={countryCode}</code> to retrieve the company's full record. The <code>#</code> in a query parameter value must be URL-encoded as <code>%23</code>.</li>
+                <li>That follow-up response contains the real <strong>iconNumber</strong>. Use the iconNumber for the Reports and URBA360 ordering endpoints &mdash; it is what Coface strongly recommends so the order is placed on the right company.</li>
+            </ul>
+            </div></div>
+            <h3>No match &ndash; Submit a Company Identification</h3>
+            <p>If <code>GET /companies</code> returns no match, submit the known company details with <code>POST /companies/identifications</code>. Coface processes these cases manually, so identification is not immediate.</p>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>If the company is not matched during identification (<code>status="initiated"</code>), the <code>companyIdentificationId</code> is <strong>not</strong> sufficient on its own to place a monitoring or publication order. You must first order the <strong><code>full-report</code></strong> (the product to order for the investigation), <strong>once</strong>, and wait for the report to be available. Then recover the <code>iconNumber</code> from the response and only then order other products. If the company is matched immediately (<code>status="identified"</code>), the <code>iconNumber</code> is already available in <code>matchingCompanies[].externalId</code> and these steps are skipped.</div></div>
+            <h4>Example identification response</h4>
+            <pre><code>{
+  "id": "84124819-a67b-4f79-9510-4f61682fd784",
+  "searchedCompany": {
+    "name": "Example Company",
+    "address": {
+      "address1": "Example Street 99",
+      "postalCode": "02-981",
+      "city": "Warszawa",
+      "countryCode": "PL"
+    },
+    "website": "www.example.com",
+    "externalIds": [
+      { "id": "KRS 1112281860", "repositorySlug": "registration-number" }
+    ]
+  },
+  "matchingCompanies": [],
+  "status": "initiated"
+}</code></pre>
+            <div class="summary-note"><strong>What to carry forward:</strong> for a match, use the <code>iconNumber</code> as <code>"externalId": "icon#{iconNumber}"</code> in the order. For an unmatched company whose identification is <code>initiated</code>, use the response's top-level <code>id</code> as <code>companyIdentificationId</code> in a <code>full-report</code> order (see <a href="#report-identification">Report order via Company Identification</a>), instead of sending <code>externalId</code> or <code>countryCode</code>. Once that report is available, recover the <code>iconNumber</code> from the response and use it for all other orders.</div>
+            <h4>Sequence Diagram</h4>
+            <div class="diagram-container"><div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Coface API
+    Client->>Coface API: GET /companies (external ID or name/address)
+    alt Direct match
+        Coface API-->>Client: Company record with iconNumber
+    else Provider-sourced match (GIID)
+        Coface API-->>Client: externalId="giid#..."
+        Client->>Coface API: GET /companies (GIID and country code)
+        Coface API-->>Client: Full company record with iconNumber
+    else No match
+        rect rgb(255, 205, 205)
+        Coface API-->>Client: No matching company
+        Client->>Coface API: POST /companies/identifications
+        Coface API-->>Client: id, status="initiated"
+        end
+    end
+            </div></div>
+        </section>
+        <section class="section" id="reports">
+            <span class="category-badge category-report">CATEGORY: REPORTS / ASSESSMENTS</span>
+                        <h2>Reports / Assessments Ordering Flow</h2>
+            <p>Use this flow to order a Full Report, Snapshot Report, Credit/Advanced Opinion, Score Report, or other publication products, as well as Assessments. The endpoints are the same for Reports and Assessments.</p>
+                        <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div><strong>Note:</strong> assessments are only available in JSON, not in other formats like reports.</div></div>
+            <h3>Step 0 &ndash; Check Product Availability (Reports only)</h3>
+            <p>This step applies to <strong>Reports only</strong> (not Assessments or URBA360). Before placing a Report order <strong>with monitoring</strong>, check whether the product is monitorable for the given <code>iconNumber</code> / <code>countryCode</code> combination.</p>
+            <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><span class="method method-get">GET</span></td><td><code>/companies/reports?externalId=icon#{iconNumber}&amp;countryCode={countryCode}</code></td><td>Check if a product is monitorable for the company/country</td></tr></tbody></table>
+            <h4>Response</h4>
+            <table><thead><tr><th>Condition</th><th>Result</th><th>Action</th></tr></thead><tbody>
+                <tr><td><code>[slug="{report.slug}"].isMonitorable</code></td><td><strong>true</strong></td><td>Place the order with monitoring (<code>POST /monitorings/orders</code>)</td></tr>
+                <tr><td><code>[slug="{report.slug}"].isMonitorable</code></td><td><strong>false</strong></td><td>Place the order without monitoring (<code>POST /publications/orders</code>)</td></tr>
+                <tr><td><code>[slug="customized-report", customReportId={id}].isMonitorable</code></td><td><strong>true</strong> / <strong>false</strong></td><td>Same logic for customized reports</td></tr>
+            </tbody></table>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div><strong>Note:</strong> perform this check per product before placing the corresponding order, since monitorability can differ between products for the same company.</div></div>
+            <hr style="margin:2rem 0;border:none;border-top:1px solid var(--border);">
+            <h3>Step 1 &ndash; Place a Report / Assessment Order</h3>
+            <p>A Report or Assessment can be ordered as a one-off (no monitoring), or with monitoring enabled at the same time. Each variant uses its own ordering and status endpoints; content retrieval (Step 3) is the same for both.</p>
+            <h4>Endpoints</h4>
+            <table><thead><tr><th>Variant</th><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td>Without monitoring</td><td><span class="method method-post">POST</span></td><td><code>/publications/orders</code></td><td>Place a one-off Report / Assessment order</td></tr><tr><td>With monitoring</td><td><span class="method method-post">POST</span></td><td><code>/monitorings/orders</code></td><td>Place a Report / Assessment order and enable monitoring on it</td></tr></tbody></table>
+            <h4>Request Body</h4>
+            <table><thead><tr><th>Field</th><th>Required</th><th>Description</th></tr></thead><tbody>
+                <tr><td><code>externalId</code></td><td>For matched companies</td><td>Format: <code>"icon#{iconNumber}"</code>. Omit when using <code>companyIdentificationId</code>.</td></tr>
+                <tr><td><code>companyIdentificationId</code></td><td>For orders via Company Identification</td><td>Top-level <code>id</code> from <code>POST /companies/identifications</code> when <code>status="initiated"</code>. Use it with <code>report.slug</code> = <code>full-report</code> only, ordered once.</td></tr>
+                <tr><td><code>countryCode</code></td><td>Optional for matched companies</td><td>ISO2 country code. Omit when using <code>companyIdentificationId</code>.</td></tr>
+                <tr><td><code>customerReference</code></td><td>Optional</td><td>Your own tracking reference</td></tr>
+                <tr><td><code>legitimateInterest</code></td><td>DE only</td><td>Required for orders involving German companies, with or without monitoring. You can find information on the legitimate interest codes using this endpoint: <code>/legitimateinterestcodes/{country_code}</code></td></tr>
+                <tr><td><code>callbackUrl</code></td><td>Optional</td><td>URL pinged when the order is ready, with or without monitoring. The identification flow can use scheduled polling instead.</td></tr>
+                <tr><td><code>notificationCallbackUrl</code></td><td>Optional</td><td>URL pinged when monitored data changes. Only for monitored orders.</td></tr>
+                <tr><td><code>report.slug</code></td><td>Yes (reports)</td><td>Slug of the report you want to order, e.g. <code>"full-report"</code></td></tr>
+                <tr><td><code>assessmentSlug</code></td><td>Yes (assessments)</td><td>Slug of the assessment you want to order, e.g. <code>"debtor-risk-assessment-package"</code></td></tr>
+                <tr><td><code>report.format</code></td><td>Yes</td><td>Requested formats, e.g. <code>["pdf"]</code>; supported formats depend on the product (only for reports).</td></tr>
+                <tr><td><code>report.language</code></td><td>Yes</td><td>Report language</td></tr>
+            </tbody></table>
+            <div class="summary-note"><strong>What you need from before:</strong> the <code>iconNumber</code> (or <code>companyIdentificationId</code>) from the Company Search step. Nothing else carries over from Authentication except the Bearer token used on this call.</div>
+            <h4>Response</h4>
+            <table><thead><tr><th>Variant</th><th>Field</th><th>Description</th></tr></thead><tbody><tr><td>Without monitoring</td><td><code>id</code></td><td>Used to check the order status (Step 2)</td></tr><tr><td>Without monitoring</td><td><code>publication.id</code></td><td>Used to retrieve the content (Step 3)</td></tr><tr><td>Both</td><td><code>status</code></td><td>Always <span class="status status-prep">in-preparation</span> initially</td></tr><tr><td>With monitoring</td><td><code>monitoring.id</code></td><td>Used to check the monitoring order status (Step 2) and retrieve the content (Step 3)</td></tr></tbody></table>
+            <h4>Errors</h4>
+            <table><thead><tr><th>Code</th><th>Reason</th></tr></thead><tbody><tr><td><span class="error-code">400</span></td><td>Missing or invalid mandatory field</td></tr><tr><td><span class="error-code">400</span></td><td>Wrong match between countryCode and externalId</td></tr><tr><td><span class="error-code">400</span></td><td>Wrong company identification &ndash; re-identify the company</td></tr><tr><td><span class="error-code">401</span></td><td>Authentication issue</td></tr><tr><td><span class="error-code">403</span></td><td>Authorization issue</td></tr><tr><td><span class="error-code">500</span></td><td>Internal server error</td></tr></tbody></table>
+            <div class="alert alert-important"><span class="alert-icon">&#128260;</span><div>If you get a 400 error with message <code>"Wrong company identification"</code>, the iconNumber has changed (companies are living entities and can change identifiers if Coface changes data provider, or disappear after bankruptcy). Go back to <strong>Company Search</strong> to re-identify the company.</div></div>
+            <div class="alert alert-warning"><span class="alert-icon">&#128260;</span><div>If you get a 400 error with message <code>"Product [{slug}] not available for monitoring for company"</code>, monitoring is not available for this product on this company (the exception is linked to the country). Place an order without monitoring instead (<code>POST /publications/orders</code>).</div></div>
+            <hr style="margin:2rem 0;border:none;border-top:1px solid var(--border);">
+            <h3>Step 2 &ndash; Check Order Status</h3>
+            <table><thead><tr><th>Variant</th><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td>Without monitoring</td><td><span class="method method-get">GET</span></td><td><code>/publications/orders?id={id}</code></td><td>Check order status</td></tr><tr><td>With monitoring</td><td><span class="method method-get">GET</span></td><td><code>/monitorings/{monitoring.id}</code></td><td>Check monitoring order status</td></tr></tbody></table>
+            <h4>Response Status Values &ndash; Without Monitoring</h4>
+            <table><thead><tr><th>Status</th><th>Meaning</th><th>Action</th></tr></thead><tbody><tr><td><span class="status status-prep">in-preparation</span></td><td>Still processing</td><td>Check again later</td></tr><tr><td><span class="status status-cancel">cancelled</span></td><td>Error during processing, or no match found (negative report)</td><td>Investigate issue; no charge applies for a confirmed negative report</td></tr><tr><td><span class="status status-ready">ready</span></td><td>Report / Assessment available</td><td>Retrieve content (Step 3)</td></tr></tbody></table>
+            <h4>Response Status Values &ndash; With Monitoring</h4>
+            <table><thead><tr><th>Status</th><th>Meaning</th><th>Action</th></tr></thead><tbody><tr><td><span class="status status-prep">in-preparation</span></td><td>Still processing</td><td>Check again later</td></tr><tr><td><span class="status status-cancel">monitoring_inactive</span></td><td>Monitoring cancelled or not active, so the content is not ready</td><td>Investigate issue</td></tr><tr><td><span class="status status-ready">monitoring_active</span></td><td>Monitoring active; equivalent to ready</td><td>Retrieve content (Step 3)</td></tr></tbody></table>
+            <h4>Errors</h4>
+            <table><thead><tr><th>Code</th><th>Reason</th></tr></thead><tbody><tr><td><span class="error-code">202</span></td><td>Status checked too early</td></tr><tr><td><span class="error-code">205</span></td><td>Unable to place order for this ID</td></tr><tr><td><span class="error-code">401</span></td><td>Authentication issue</td></tr><tr><td><span class="error-code">403</span></td><td>Authorization issue</td></tr><tr><td><span class="error-code">500</span></td><td>Internal server error</td></tr></tbody></table>
+            <div class="summary-note"><strong>What you need from before:</strong> the <code>id</code> for an order without monitoring, or the <code>monitoring.id</code> for an order with monitoring, returned in Step 1.</div>
+            <hr style="margin:2rem 0;border:none;border-top:1px solid var(--border);">
+            <h3>Step 3 &ndash; Retrieve Report / Assessment Content</h3>
+            <p>Once the order status is <span class="status status-ready">ready</span> (without monitoring) or <span class="status status-ready">monitoring_active</span> (with monitoring) (Step 2), retrieve the content:</p>
+            <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><span class="method method-get">GET</span></td><td><code>/publications?id={id}&amp;format={format}</code></td><td>Retrieve Report / Assessment content using the ID for your order variant</td></tr></tbody></table>
+            <h4>Errors</h4>
+            <table><thead><tr><th>Code</th><th>Reason</th></tr></thead><tbody><tr><td><span class="error-code">400</span></td><td>Publication ID does not match format</td></tr><tr><td><span class="error-code">404</span></td><td>Publication ID does not exist</td></tr><tr><td><span class="error-code">401</span></td><td>Authentication issue</td></tr><tr><td><span class="error-code">403</span></td><td>Authorization issue</td></tr><tr><td><span class="error-code">500</span></td><td>Internal server error</td></tr></tbody></table>
+            <div class="alert alert-info"><span class="alert-icon">&#128161;</span><div>Add the query parameter <code>base64=true</code> for PDF format to receive a Base64 string instead of a byte stream.</div></div>
+            <div class="summary-note"><strong>What you need from before:</strong> from Step 1's response, use <code>publication.id</code> for an order without monitoring or <code>monitoring.id</code> for an order with monitoring. Pass that value as the <code>id</code> query parameter.</div>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>For an order placed via Company Identification, recover the company's <strong>iconNumber</strong> from the delivered report response (<code>externalId</code> in the format <code>icon#{number}</code>) and reuse it for all other Report, Assessment or URBA360 orders. Do not order other products before the <code>full-report</code> is available.</div></div>
+            <h4>Sequence Diagram &ndash; Matched Company, Without Monitoring</h4>
+            <div class="diagram-container"><div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Coface API
+    Client->>Coface API: POST /publications/orders (report.slug and externalId)
+    Coface API-->>Client: id, publication.id, status="in-preparation"
+    loop Poll until ready (respect report cooldown)
+        Client->>Coface API: GET /publications/orders?id={id}
+        Coface API-->>Client: status
+    end
+    Client->>Coface API: GET /publications?id={publication.id}&format={format}
+    Coface API-->>Client: Report content
+            </div></div>
+            <h3 id="report-identification">Report Order via Company Identification</h3>
+            <p>When <code>POST /companies/identifications</code> returns <code>status="initiated"</code>, place a one-off order with <code>POST /publications/orders</code>. Copy the identification response's top-level <code>id</code> into <code>companyIdentificationId</code> and omit <code>externalId</code> and <code>countryCode</code> from the order. The slug to use is <code>full-report</code>: it is the only report to order for the investigation. Place this order <strong>only once</strong>, wait for the report to be available, recover the <code>iconNumber</code> from the response, and only then order other products.</p>
+            <h4>Example order request</h4>
+            <pre><code>{
+  "companyIdentificationId": "84124819-a67b-4f79-9510-4f61682fd784",
+  "customerReference": "Example company identification",
+  "callbackUrl": "https://example.com/coface/callback",
+  "report": {
+    "slug": "full-report",
+    "language": "en",
+    "format": ["pdf"]
+  }
+}</code></pre>
+            <h4>Example order response (excerpt)</h4>
+            <pre><code>{
+  "id": "e1ca356f-1bfb-45c4-a8bc-d2547237dc6a",
+  "status": "in-preparation",
+  "publications": [
+    {
+      "id": "9ea36eef-4d1a-4a51-a2f0-4b30e84e0eaf",
+      "status": "in-preparation",
+      "reportSlug": "full-report"
+    }
+  ]
+}</code></pre>
+            <p>Store the order response <code>id</code> and <code>publication.id</code>. Use the <code>id</code> for the status call (<code>GET /publications/orders?id={id}</code>) and <code>publication.id</code> for the content call (<code>GET /publications?id={publication.id}&amp;format=pdf</code> for this example).</p>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>Keep orders awaiting manual identification in a separate queue. Either poll the status on a schedule aligned with your business needs (for example, once a day), or supply a <code>callbackUrl</code> at order time to receive a ping when the order is ready. The ping does not contain the report: check the order status and then retrieve the content. If the content is not yet available, retry later. Stop polling on cancellation, and do not place a duplicate order while the original is pending.</div></div>
+            <h3>Limitations &ndash; Reports Flow</h3>
+            <div class="alert alert-warning"><span class="alert-icon">&#9881;&#65039;</span><div><strong>Minimum spacing between Report order calls: 5 seconds.</strong> Place consecutive <code>POST /publications/orders</code> calls at least 5 seconds apart to avoid timeouts/throttling on the ordering endpoint.</div></div>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>Processing time varies by country and data provider; some countries require manual investigation before a report is ready. The report's processing-time option can indicate whether you accept a delayed (investigated) result or want an immediate result only.</div></div>
+        </section>
+        <section class="section" id="urba">
+            <span class="category-badge category-urba">CATEGORY: URBA360</span>
+            <h2>URBA360 Ordering Flow</h2>
+            <p>Order URBA360 <strong>without monitoring</strong> for a one-off result, or <strong>with monitoring</strong> to receive notifications when monitored data changes. The two variants use different order and status endpoints but share the same content endpoint, which returns consolidated JSON.</p>
+            <h3>Step 1 &ndash; Place a URBA360 Order</h3>
+            <h4>Endpoints</h4>
+            <table><thead><tr><th>Variant</th><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
+            <tr><td>Without monitoring</td><td><span class="method method-post">POST</span></td><td><code>/urba360/orders</code></td><td>Place a one-off URBA360 order</td></tr>
+            <tr><td>With monitoring</td><td><span class="method method-post">POST</span></td><td><code>/urba360/monitorings/orders</code></td><td>Place a URBA360 order and enable monitoring in one call</td></tr>
+            </tbody></table>
+            <h4>Request Body</h4>
+            <table><thead><tr><th>Field</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>externalId</code></td><td>Yes</td><td>Format: <code>"icon#{iconNumber}"</code></td></tr><tr><td><code>countryCode</code></td><td>Yes</td><td>ISO2 country code</td></tr><tr><td><code>language</code></td><td>Yes</td><td>Report language (2 chars)</td></tr><tr><td><code>customerReference</code></td><td>Optional</td><td>Your own tracking reference (max 100 chars)</td></tr><tr><td><code>legitimateInterest</code></td><td>DE only</td><td>Mandatory only for Germany, e.g. <code>"100"</code> &ndash; credit decision purpose</td></tr><tr><td><code>callbackUrl</code></td><td>Optional</td><td>URL pinged when the order is complete; used for both monitored and non-monitored orders</td></tr><tr><td><code>notificationCallbackUrl</code></td><td>Optional</td><td>URL for monitoring notifications. Only for monitored orders.</td></tr><tr><td><code>format</code></td><td>Optional</td><td><code>json</code> (default)</td></tr></tbody></table>
+            <div class="summary-note"><strong>What you need from before:</strong> the <code>iconNumber</code> from the Company Search step. Submit the order to the endpoint for the variant you need; do not call both order endpoints for the same request.</div>
+            <h4>Response</h4>
+            <table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td>Use the ID returned by the selected order endpoint for both status checks (Step 2) and content retrieval (Step 3)</td></tr><tr><td><code>status</code></td><td>Initial status: <span class="status status-prep">in-preparation</span></td></tr></tbody></table>
+            <h4>Errors</h4>
+            <table><thead><tr><th>Code</th><th>Reason</th></tr></thead><tbody><tr><td><span class="error-code">400</span></td><td>Missing or invalid mandatory field</td></tr><tr><td><span class="error-code">400</span></td><td>Wrong match between countryCode and externalId</td></tr><tr><td><span class="error-code">401</span></td><td>Authentication issue</td></tr><tr><td><span class="error-code">403</span></td><td>Authorization issue</td></tr><tr><td><span class="error-code">500</span></td><td>Internal server error</td></tr></tbody></table>
+            <hr style="margin:2rem 0;border:none;border-top:1px solid var(--border);">
+            <h3>Step 2 &ndash; Check URBA360 Order Status</h3>
+            <table><thead><tr><th>Variant</th><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
+            <tr><td>Without monitoring</td><td><span class="method method-get">GET</span></td><td><code>/urba360/orders/{id}</code></td><td>Check one-off order status</td></tr>
+            <tr><td>With monitoring</td><td><span class="method method-get">GET</span></td><td><code>/urba360/monitorings/orders/{id}</code></td><td>Check monitored order status</td></tr>
+            </tbody></table>
+            <h4>Response Status Values</h4>
+            <table><thead><tr><th>Status</th><th>Meaning</th><th>Action</th></tr></thead><tbody><tr><td><span class="status status-prep">in_progress</span></td><td>Order being processed</td><td>Check again later</td></tr><tr><td><span class="status status-prep">partially_ready</span></td><td>At least one report block finalized</td><td>Check again, or retrieve partial content</td></tr><tr><td><span class="status status-ready">ready</span></td><td>Order ready for delivery</td><td>Retrieve URBA360 content (Step 3)</td></tr><tr><td><span class="status status-cancel">cancelled</span></td><td>Order could not be completed</td><td>Investigate issue</td></tr></tbody></table>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>At <code>partially_ready</code>, you can already retrieve the finished elements (Step 3). The remaining elements may take longer, so check the status again later.</div></div>
+            <h4>Errors</h4>
+            <table><thead><tr><th>Code</th><th>Reason</th></tr></thead><tbody><tr><td><span class="error-code">202</span></td><td>Order not yet finished</td></tr><tr><td><span class="error-code">205</span></td><td>Order could not be finished</td></tr><tr><td><span class="error-code">401</span></td><td>Authentication issue</td></tr><tr><td><span class="error-code">403</span></td><td>Authorization issue</td></tr><tr><td><span class="error-code">404</span></td><td>Order ID does not exist</td></tr></tbody></table>
+            <div class="summary-note"><strong>What you need from before:</strong> the <code>id</code> returned in Step 1.</div>
+            <hr style="margin:2rem 0;border:none;border-top:1px solid var(--border);">
+            <h3>Step 3 &ndash; Retrieve URBA360 Content</h3>
+            <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><span class="method method-get">GET</span></td><td><code>/urba360/content?id={id}</code></td><td>Retrieve the available URBA360 content</td></tr></tbody></table>
+            <p>The endpoint returns URBA360 content in JSON. At <span class="status status-prep">partially_ready</span>, the response includes the finished elements. At <span class="status status-ready">ready</span>, it returns the full content.</p>
+            <h4>Errors</h4>
+            <table><thead><tr><th>Code</th><th>Reason</th></tr></thead><tbody><tr><td><span class="error-code">400</span></td><td>Bad request</td></tr><tr><td><span class="error-code">404</span></td><td>Order ID does not exist</td></tr><tr><td><span class="error-code">401</span></td><td>Authentication issue</td></tr><tr><td><span class="error-code">403</span></td><td>Authorization issue</td></tr><tr><td><span class="error-code">500</span></td><td>Internal server error</td></tr></tbody></table>
+            <div class="summary-note"><strong>What you need from before:</strong> both variants call the same content endpoint. Pass the <code>id</code> for the specific order you checked in Step 2, whether it was placed with or without monitoring.</div>
+            <hr style="margin:2rem 0;border:none;border-top:1px solid var(--border);">
+            <h4>Sequence Diagram &ndash; Without Monitoring</h4>
+            <div class="diagram-container"><div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Coface API
+    Client->>Coface API: POST /urba360/orders
+    Coface API-->>Client: id, status="in-preparation"
+    loop Poll for available content
+        Client->>Coface API: GET /urba360/orders/{id}
+        Coface API-->>Client: status
+    end
+    Client->>Coface API: GET /urba360/content?id={id}
+    Coface API-->>Client: Finished elements if partially_ready, full content if ready
+            </div></div>
+            <h4>Sequence Diagram &ndash; With Monitoring</h4>
+            <div class="diagram-container"><div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Coface API
+    Client->>Coface API: POST /urba360/monitorings/orders (externalId="icon#{iconNumber}", countryCode, language)
+    Coface API-->>Client: id, status="in-preparation"
+    loop Poll for available content
+        Client->>Coface API: GET /urba360/monitorings/orders/{id}
+        Coface API-->>Client: status
+    end
+    Client->>Coface API: GET /urba360/content?id={id}
+    Coface API-->>Client: Finished elements if partially_ready, full content if ready
+            </div></div>
+            <h3>Limitations &ndash; URBA360 Flow</h3>
+            <div class="alert alert-warning"><span class="alert-icon">&#9881;&#65039;</span><div><strong>Minimum spacing between URBA360 order calls: 30 seconds.</strong> Leave at least 30 seconds between consecutive orders, whether using <code>POST /urba360/orders</code> or <code>POST /urba360/monitorings/orders</code>.</div></div>
+        </section>
+        <section class="section" id="notifications">
+            <h2>Monitoring &amp; Notifications</h2>
+            <p>Change notifications are available for monitored Reports, Assessments, and URBA360 orders. Use the list endpoint for your product to find available notifications, then pass the notification ID to the corresponding content endpoint.</p>
+            <table><thead><tr><th>Product</th><th>List available notifications</th><th>Retrieve a specific notification</th></tr></thead><tbody>
+                <tr><td>Reports / Assessments</td><td><code>GET /notifications</code></td><td><code>GET /notifications/{notificationId}/content?format={format}</code></td></tr>
+                <tr><td>URBA360</td><td><code>GET /urba360/notifications</code></td><td><code>GET /urba360/notifications/{notificationId}/content</code></td></tr>
+            </tbody></table>
+            <div class="alert alert-info"><span class="alert-icon">&#8505;&#65039;</span><div>To receive a ping when monitored data changes, supply <code>notificationCallbackUrl</code> when placing a monitored order. This is separate from <code>callbackUrl</code>, which signals that the order is ready. The monitoring ping carries no payload and no authentication. After receiving it, use the endpoints above to retrieve the change details. Coface retries the monitoring callback if your URL is unreachable.</div></div>
+            <div class="alert alert-info"><span class="alert-icon">&#128161;</span><div><strong>Tip:</strong> For reports, when you order in more than one format, the notification is only generated for the first format selected.</div></div>
+        </section>
+        <section class="section" id="limitations">
+            <h2>Global Limitations &amp; Best Practices</h2>
+            <p>These apply across both the Reports and URBA360 flows, based on confirmed integration experience across multiple client rollouts.</p>
+            <table><thead><tr><th>Area</th><th>Limitation / Guidance</th></tr></thead><tbody>
+            <tr><td>Report order cadence</td><td>Minimum <strong>5 seconds</strong> between consecutive <code>POST /publications/orders</code> calls.</td></tr>
+            <tr><td>URBA360 order cadence</td><td>Minimum <strong>30 seconds</strong> between consecutive URBA360 order calls, whether using <code>POST /urba360/orders</code> or <code>POST /urba360/monitorings/orders</code>.</td></tr>
+            <tr><td>General request pacing</td><td>Where possible, process requests <strong>sequentially</strong> &mdash; send the next request only after receiving the response to the previous one, or add a short delay between requests. Avoid firing large request bursts in parallel.</td></tr>
+            <tr><td>Content/notification retrieval rate</td><td>A sustained rate of <strong>2 requests/second</strong> has been a stable baseline for content and notification retrieval endpoints in production. Retrieval for large portfolios can still take time at this rate.</td></tr>
+            <tr><td>Pagination</td><td>If an API call returns a list with more than <strong>20 results</strong>, retrieve the results in pages of 20 until you have covered the full list. Use the <code>range</code> parameter to request the next pages; the response header <code>Content-Range: 0-20/140</code> indicates <code>offset-limit/total</code>. If you are unsure how to paginate, contact your Coface technical contact.</td></tr>
+            <tr><td>Token validity</td><td>Access tokens are valid for <strong>1 hour (3600s)</strong>. Each authentication response returns a new token.</td></tr>
+            <tr><td>HTTP request timeout</td><td>Plan for request timeouts in the few-minutes range at your own infrastructure level; confirm your own gateway/load balancer timeout independently from the Coface token validity, as these are frequently confused.</td></tr>
+            <tr><td>Monitoring duration</td><td>Monitoring orders last <strong>1 year</strong> from order placement.</td></tr>
+            <tr><td>Germany-specific field</td><td><code>legitimateInterest</code> is required for orders involving German (DE) companies across Reports, Assessments, and URBA360, with or without monitoring. You can find information on the legitimate interest codes using this endpoint: <code>/legitimateinterestcodes/{country_code}</code></td></tr>
+            <tr><td>Callback mechanism</td><td>Use <code>callbackUrl</code> for order readiness and confirm the result via the status endpoint. Use <code>notificationCallbackUrl</code> for monitored data changes and retrieve the details via the <a href="#notifications">notification endpoints</a>.</td></tr>
+            <tr><td>Re-identification</td><td>Companies can change iconNumber (data provider change) or disappear (bankruptcy); always re-run Company Search if an order call returns a "Wrong company identification" error.</td></tr>
+            </tbody></table>
+            <div class="alert alert-important"><span class="alert-icon">&#9888;&#65039;</span><div>These cadence and rate figures are the values confirmed through prior integration work. If your own environment shows different behavior (timeouts even when respecting these intervals, or stricter limits applied by Coface on your account), raise it with your Coface technical contact rather than assuming the values above are universal for every contract.</div></div>
+        </section>
+        <section class="section endpoint-summary" id="summary">
+            <h2>Summary of API Endpoints</h2>
+            <table><thead><tr><th>#</th><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>1</td><td><span class="method method-post">POST</span></td><td><code>/authentication/v1/token</code></td><td>Obtain an access token</td></tr>
+            <tr><td>2</td><td><span class="method method-get">GET</span></td><td><code>/companies</code></td><td>Search by ID or name/address; also resolve a GIID to an iconNumber</td></tr>
+            <tr><td>3</td><td><span class="method method-post">POST</span></td><td><code>/companies/identifications</code></td><td>Submit an unmatched company for manual identification</td></tr>
+            <tr><td>4</td><td><span class="method method-post">POST</span></td><td><code>/publications/orders</code></td><td>Place a Report / Assessment order without monitoring</td></tr>
+            <tr><td>5</td><td><span class="method method-get">GET</span></td><td><code>/publications/orders?id={id}</code></td><td>Check Report / Assessment order status</td></tr>
+            <tr><td>6</td><td><span class="method method-post">POST</span></td><td><code>/monitorings/orders</code></td><td>Place a Report / Assessment order with monitoring</td></tr>
+            <tr><td>7</td><td><span class="method method-get">GET</span></td><td><code>/monitorings/{monitoring.id}</code></td><td>Check Report / Assessment monitoring status</td></tr>
+            <tr><td>8</td><td><span class="method method-get">GET</span></td><td><code>/publications?id={id}&amp;format={format}</code></td><td>Retrieve Report / Assessment content using <code>publication.id</code> (without monitoring) or <code>monitoring.id</code> (with monitoring)</td></tr>
+            <tr><td>9</td><td><span class="method method-post">POST</span></td><td><code>/urba360/orders</code></td><td>Place a URBA360 order without monitoring</td></tr>
+            <tr><td>10</td><td><span class="method method-get">GET</span></td><td><code>/urba360/orders/{id}</code></td><td>Check one-off URBA360 order status</td></tr>
+            <tr><td>11</td><td><span class="method method-post">POST</span></td><td><code>/urba360/monitorings/orders</code></td><td>Place a URBA360 order with monitoring</td></tr>
+            <tr><td>12</td><td><span class="method method-get">GET</span></td><td><code>/urba360/monitorings/orders/{id}</code></td><td>Check monitored URBA360 order status</td></tr>
+            <tr><td>13</td><td><span class="method method-get">GET</span></td><td><code>/urba360/content?id={id}</code></td><td>Retrieve URBA360 content for either order variant</td></tr>
+            <tr><td>14</td><td><span class="method method-get">GET</span></td><td><code>/notifications</code></td><td>List available Report / Assessment notifications</td></tr>
+            <tr><td>15</td><td><span class="method method-get">GET</span></td><td><code>/notifications/{notificationId}/content?format={format}</code></td><td>Retrieve a specific Report / Assessment notification</td></tr>
+            <tr><td>16</td><td><span class="method method-get">GET</span></td><td><code>/urba360/notifications</code></td><td>List available URBA360 notifications</td></tr>
+            <tr><td>17</td><td><span class="method method-get">GET</span></td><td><code>/urba360/notifications/{notificationId}/content</code></td><td>Retrieve a specific URBA360 notification</td></tr>
+            </tbody></table>
+        </section>
+    </div>
+    <footer class="footer"><p><em>Generic Coface Data API Integration Guide (Reports &amp; URBA360)</em></p></footer>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });</script>
+</body>
+</html>
